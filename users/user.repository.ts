@@ -1,5 +1,5 @@
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
 
@@ -17,17 +17,29 @@ export class UsersRepository {
 
   findAll(): Promise<User[]> {
     return this.repo.find({
-        order: { id: 'ASC'},
+      order: { Id: 'ASC' },
     });
   }
 
   findById(id: number): Promise<User | null> {
-    return this.repo.findOne({ where: { id } });
+    return this.repo.findOne({ where: { Id: id } });
+  }
+
+  findByAccount(account: string): Promise<User | null> {
+    return this.repo.findOne({ where: { Account: account } });
+  }
+
+  findByAccountWithPwd(account: string): Promise<User | null> {
+    return this.repo
+      .createQueryBuilder('u')
+      .addSelect('u.Pwd')
+      .where('u.Account = :account', { account })
+      .getOne();
   }
 
   async update(id: number, data: Partial<User>): Promise<User> {
     await this.repo.update(id, data);
-    const updated = await this.repo.findOne({ where: { id } });
+    const updated = await this.repo.findOne({ where: { Id: id } });
 
     if (!updated) {
       throw new Error('User not found after update');

@@ -1,86 +1,62 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
-  Delete,
-  UseInterceptors,
-  Inject
+  Post,
+  Put,
+  Query,
 } from '@nestjs/common';
-import { DeviceService } from './device.service';
 import { ApiBody } from '@nestjs/swagger';
-import { Page } from '../common/paging/page.decorator';
-import { ApiPagingQueries } from '../common/paging/api-page-queries';
-import { CacheInterceptor, CacheTTL, CACHE_MANAGER } from '@nestjs/cache-manager';
-import type { Cache } from 'cache-manager';
+import { DeviceService } from './device.service';
+
+const deviceSchema = {
+  type: 'object',
+  properties: {
+    Code: { type: 'string' },
+    Name: { type: 'string' },
+    DeviceType: { type: 'string' },
+    Params: { type: 'string' },
+    Lat: { type: 'number' },
+    Lng: { type: 'number' },
+    IsActive: { type: 'boolean' },
+    Status: { type: 'string' },
+  },
+  required: ['Code'],
+};
 
 @Controller('devices')
 export class DeviceController {
-  constructor(private readonly service: DeviceService,
-    @Inject(CACHE_MANAGER) private readonly cache: Cache
-  ) {}
+  constructor(private readonly service: DeviceService) {}
 
   @Post()
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        code: { type: 'string' },
-        name: { type: 'string' },
-        devicetype: { type: 'string' },
-        params: { type: 'string' },
-        lat: { type: 'string', description: 'Latitude in decimal degrees' },
-        lng: { type: 'string', description: 'Longitude in decimal degrees' },
-        isactive: { type: 'string' },
-        status: { type: 'string', description: 'Device status' },
-      },
-    },
-  })
+  @ApiBody({ schema: deviceSchema })
+  @HttpCode(HttpStatus.OK)
   create(@Body() body: any) {
     return this.service.create(body);
   }
 
-  @Patch(':id')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        code: { type: 'string' },
-        name: { type: 'string' },
-        devicetype: { type: 'string' },
-        params: { type: 'string' },
-        lat: { type: 'string', description: 'Latitude in decimal degrees' },
-        lng: { type: 'string', description: 'Longitude in decimal degrees' },
-        isactive: { type: 'string' },
-        status: { type: 'string', description: 'Device status' },
-      },
-    },
-  })
-  update(@Param('id') id: string, @Body() body: any) {
-    const result = this.service.update(+id, body);
-    this.cache.clear();
-    return result;
+  @Put(':id')
+  @ApiBody({ schema: deviceSchema })
+  @HttpCode(HttpStatus.OK)
+  replace(@Param('id') id: string, @Body() body: any) {
+    return this.service.update(+id, body);
   }
 
-  @ApiPagingQueries({
-    search: [
-      { name: 'q', type: String, description: 'q'},
-      { name: 'name', type: String, description: 'name'},
-      { name: 'code', type: String, description: 'code'},
-    ],
-    filters: [
-      { name: 'status', type: String, description: 'status'},
-      { name: 'isactive', type: String, description: 'isactive'},
-      { name: 'devicetype', type: String, description: 'devicetype'},
-    ],   
-  })
+  @Patch(':id')
+  @ApiBody({ schema: deviceSchema })
+  @HttpCode(HttpStatus.OK)
+  update(@Param('id') id: string, @Body() body: any) {
+    return this.service.update(+id, body);
+  }
+
   @Get()
-  @UseInterceptors(CacheInterceptor)
-  @CacheTTL(60*1000)
-  findAll(@Page() query: any) {
-    return this.service.findAll(query);
+  findAll(@Query('user_account') userAccount?: string) {
+    return this.service.findAll(userAccount);
   }
 
   @Get(':id')
@@ -89,6 +65,7 @@ export class DeviceController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.OK)
   remove(@Param('id') id: string) {
     return this.service.remove(+id);
   }

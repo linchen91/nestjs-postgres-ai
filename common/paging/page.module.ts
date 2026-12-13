@@ -6,4 +6,4 @@ import { PagingService } from './page.service';
   providers: [PagingService],
   exports: [PagingService],
 })
-export class PagingModule { }
+export class PagingModule {}

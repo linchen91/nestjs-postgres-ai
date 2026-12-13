@@ -6,38 +6,67 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+const numericTransformer = {
+  to: (value?: number | string | null) =>
+    value === null || value === undefined || value === ''
+      ? null
+      : Number(value),
+  from: (value?: string | number | null) =>
+    value === null || value === undefined ? null : Number(value),
+};
+
 @Entity('devices')
 export class Device {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn({ name: 'id' })
+  Id: number;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  code?: string;
+  @Column({
+    name: 'code',
+    type: 'varchar',
+    length: 50,
+    unique: true,
+    nullable: true,
+  })
+  Code?: string;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  name?: string;
+  @Column({ name: 'name', type: 'varchar', length: 50, nullable: true })
+  Name?: string;
 
-  @Column({ type: 'varchar', length: 20, nullable: true })
-  devicetype?: string;
+  @Column({ name: 'devicetype', type: 'varchar', length: 20, nullable: true })
+  DeviceType?: string;
 
-  @Column({ type: 'varchar', length: 200, nullable: true })
-  params?: string;
+  @Column({ name: 'params', type: 'varchar', length: 200, nullable: true })
+  Params?: string;
 
-  @Column({ type: 'numeric', precision: 9, scale: 6, nullable: true })
-  lat?: number;
+  @Column({
+    name: 'lat',
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  Lat?: number;
 
-  @Column({ type: 'numeric', precision: 9, scale: 6, nullable: true })
-  lng?: number;
+  @Column({
+    name: 'lng',
+    type: 'numeric',
+    precision: 9,
+    scale: 6,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  Lng?: number;
 
-  @Column({ type: 'bit', nullable: true })
-  isactive?: string;
+  @Column({ name: 'isactive', type: 'boolean', nullable: true, default: true })
+  IsActive?: boolean;
 
-  @Column({ type: 'varchar', length: 20, nullable: true })
-  status?: string;
+  @Column({ name: 'status', type: 'varchar', length: 20, nullable: true })
+  Status?: string;
 
-  @CreateDateColumn()
-  createddate!: Date;
+  @CreateDateColumn({ name: 'createddate', type: 'timestamp' })
+  CreatedDate!: Date;
 
-  @UpdateDateColumn()
-  updateddate!: Date;
+  @UpdateDateColumn({ name: 'updateddate', type: 'timestamp' })
+  UpdatedDate!: Date;
 }

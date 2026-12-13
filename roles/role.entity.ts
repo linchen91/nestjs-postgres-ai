@@ -12,23 +12,23 @@ import { Device } from '../devices/device.entity';
 
 @Entity('roles')
 export class Role {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn({ name: 'id' })
+  Id: number;
 
-  @Column({ length: 50, nullable: true })
-  name?: string;
+  @Column({ name: 'name', length: 50, nullable: true })
+  Name?: string;
 
   @ManyToMany(() => Device)
   @JoinTable({
     name: 'roledevices',
-    joinColumn: { name: 'roleid', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'deviceid', referencedColumnName: 'id' },
+    joinColumn: { name: 'roleid', referencedColumnName: 'Id' },
+    inverseJoinColumn: { name: 'deviceid', referencedColumnName: 'Id' },
   })
-  devices?: Device[];
+  Devices?: Device[];
 
-  @CreateDateColumn()
-  createddate!: Date;
+  @CreateDateColumn({ name: 'createddate', type: 'timestamp' })
+  CreatedDate!: Date;
 
-  @UpdateDateColumn()
-  updateddate!: Date;
+  @UpdateDateColumn({ name: 'updateddate', type: 'timestamp' })
+  UpdatedDate!: Date;
 }

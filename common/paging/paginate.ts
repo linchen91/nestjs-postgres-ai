@@ -1,4 +1,9 @@
-import { Brackets, Repository, SelectQueryBuilder, ObjectLiteral } from 'typeorm';
+import {
+  Brackets,
+  Repository,
+  SelectQueryBuilder,
+  ObjectLiteral,
+} from 'typeorm';
 import { PageQuery } from './page.decorator';
 
 export type PaginatedResult<T> = {
@@ -69,5 +74,11 @@ export async function paginate<T extends ObjectLiteral>(
 
   qb.skip(skip).take(pageSize);
   const [rows, total] = await qb.getManyAndCount();
-  return { rows, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+  return {
+    rows,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.ceil(total / pageSize),
+  };
 }

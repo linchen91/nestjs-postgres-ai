@@ -16,6 +16,10 @@ import { RolesModule } from '../roles/role.module';
 import { Role } from '../roles/role.entity';
 import { PagingModule } from '../common/paging/page.module';
 import { CacheModule } from '@nestjs/cache-manager';
+import { EventsModule } from '../events/event.module';
+import { NewsModule } from '../news/news.module';
+import { AiModule } from '../ai/ai.module';
+import { DatabaseBootstrapService } from '../common/database-bootstrap.service';
 
 @Module({
   imports: [
@@ -48,8 +52,11 @@ import { CacheModule } from '@nestjs/cache-manager';
     TestModule,
     DevicesModule,
     RolesModule,
+    EventsModule,
+    NewsModule,
+    AiModule,
   ],
   controllers: [AppController, HelloController],
-  providers: [AppService],
+  providers: [AppService, DatabaseBootstrapService],
 })
 export class AppModule {}

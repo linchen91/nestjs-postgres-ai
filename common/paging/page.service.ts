@@ -1,7 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 import { Repository, ObjectLiteral } from 'typeorm';
 import { paginate, PaginatedResult } from './paginate';
-import { PageQuery } from "./page.decorator";
+import { PageQuery } from './page.decorator';
 
 export type PagingConfig<T> = {
   alias: string;
@@ -24,7 +24,9 @@ export class PagingService {
     if (cfg.searchByParam) {
       pickedkey = Object.keys(cfg.searchByParam).find((k) => {
         const value = query[k];
-        return value !== undefined && value !== null && String(value).trim() !== '';
+        return (
+          value !== undefined && value !== null && String(value).trim() !== ''
+        );
       });
     }
 

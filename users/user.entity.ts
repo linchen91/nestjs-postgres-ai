@@ -8,30 +8,39 @@ import {
 
 @Entity('users')
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn({ name: 'id' })
+  Id: number;
 
-  @Column({ length: 50 })
-  account: string;
+  @Column({ name: 'account', length: 50, unique: true })
+  Account: string;
 
-  @Column({ length: 50, nullable: true })
-  name?: string;
+  @Column({ name: 'name', length: 50, nullable: true })
+  Name?: string;
 
-  @Column({ length: 50, nullable: true })
-  email?: string;
+  @Column({ name: 'email', length: 50, nullable: true })
+  Email?: string;
 
-  @Column({ length: 200 })
-  pwd: string;
+  @Column({ name: 'pwd', length: 200, select: false })
+  Pwd: string;
 
-  @Column({ type: 'bit', nullable: true })
-  isactive: string;
+  @Column({ name: 'isactive', type: 'boolean', nullable: true, default: true })
+  IsActive?: boolean;
 
-  @Column({ type: 'bigint', nullable: true })
-  roleid?: string;
+  @Column({
+    name: 'roleid',
+    type: 'bigint',
+    nullable: true,
+    transformer: {
+      to: (value?: number | string | null) => value ?? null,
+      from: (value?: string | null) =>
+        value === null || value === undefined ? null : Number(value),
+    },
+  })
+  RoleId?: number;
 
-  @CreateDateColumn()
-  createddate!: Date;
+  @CreateDateColumn({ name: 'createddate', type: 'timestamp' })
+  CreatedDate!: Date;
 
-  @UpdateDateColumn()
-  updateddate!: Date;
+  @UpdateDateColumn({ name: 'updateddate', type: 'timestamp' })
+  UpdatedDate!: Date;
 }

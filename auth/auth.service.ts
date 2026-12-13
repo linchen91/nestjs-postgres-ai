@@ -11,44 +11,63 @@ export class AuthService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-    private readonly jwtService: JwtService
+    private readonly jwtService: JwtService,
   ) {}
 
-  async hashPassword(plain: string): Promise<string> {
+  hashPassword(plain: string): Promise<string> {
     return bcrypt.hash(plain, 10);
   }
 
   async verifyPassword(plain: string, hashed: string): Promise<boolean> {
-    return bcrypt.compare(plain, hashed);
+    try {
+      return await bcrypt.compare(plain, hashed);
+    } catch {
+      return false;
+    }
+  }
+
+  private findByAccountWithPwd(account: string): Promise<User | null> {
+    return this.userRepository
+      .createQueryBuilder('u')
+      .addSelect('u.Pwd')
+      .where('u.Account = :account', { account })
+      .getOne();
   }
 
   async login(authLoginDto: AuthLoginDto): Promise<AuthTokenDto> {
-    const user = await this.userRepository.findOne({ where: { account: authLoginDto.account } });
-
-    if (!user) {
-      throw new HttpException('Invalid account or password', HttpStatus.UNAUTHORIZED);
+    const account = String(authLoginDto?.account ?? '').trim();
+    const password = String(authLoginDto?.password ?? '');
+    if (!account || !password) {
+      throw new HttpException(
+        'Account or Password error',
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
-    const isActive =
-      user.isactive != null && user.isactive.toString() !== '0';
-    if (!isActive) {
-      throw new HttpException('User is not active', HttpStatus.UNAUTHORIZED);
+    const user = await this.findByAccountWithPwd(account);
+
+    if (!user || !(await this.verifyPassword(password, user.Pwd))) {
+      throw new HttpException(
+        'Account or Password error',
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
-    const isPasswordValid = await this.verifyPassword(authLoginDto.password, user.pwd);
-    if (!isPasswordValid) {
-      throw new HttpException('Invalid account or password', HttpStatus.UNAUTHORIZED);
+    if (user.IsActive === false) {
+      throw new HttpException('Account is inactive', HttpStatus.BAD_REQUEST);
     }
 
-    const access_token = this.jwtService.sign({ sub: user.account });
-    return { access_token, token_type: 'Bearer' };
+    const access_token = this.jwtService.sign({ sub: user.Account });
+    return { access_token, token_type: 'bearer' };
   }
 
   async getCurrentUser(account: string): Promise<User | null> {
-    const user = await this.userRepository.findOne({ where: { account } });
+    const user = await this.userRepository.findOne({
+      where: { Account: account },
+    });
 
     if (!user) {
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+      throw new HttpException('User not found', HttpStatus.UNAUTHORIZED);
     }
     return user;
   }

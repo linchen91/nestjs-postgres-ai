@@ -1,5 +1,5 @@
-import { applyDecorators } from "@nestjs/common";
-import { ApiQuery } from "@nestjs/swagger";
+import { applyDecorators } from '@nestjs/common';
+import { ApiQuery } from '@nestjs/swagger';
 
 type QueryDef = {
   name: string;
