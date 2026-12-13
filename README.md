@@ -1,4 +1,4 @@
-# nestjs-postgresql
+# nestjs-postgres-ai
 
 NestJS 11 + PostgreSQL backend and a Vue 3 + TypeScript frontend, ported from the
 FastAPI application in `../fastapi-postgres-ai`. It provides the same management

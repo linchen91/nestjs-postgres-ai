@@ -88,7 +88,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   const config = new DocumentBuilder()
-    .setTitle('nestjs-postgresql API')
+    .setTitle('nestjs-postgres-ai API')
     .setDescription(
       'NestJS port of the FastAPI + PostgreSQL + AI service (users, devices, roles, events, news, AI).',
     )

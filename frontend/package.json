@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-postgresql-frontend",
+  "name": "nestjs-postgres-ai-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",

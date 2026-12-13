@@ -62,7 +62,7 @@ export class LlmService {
       Authorization: `Bearer ${this.apiKey}`,
       'Content-Type': 'application/json',
       'HTTP-Referer': 'http://localhost:3000',
-      'X-Title': 'nestjs-postgresql AI',
+      'X-Title': 'nestjs-postgres-ai AI',
     };
     const payload = {
       model: this.model,
